@@ -1,0 +1,59 @@
+{
+  "verified_at": "2026-10-20",
+  "platform": "macOS Apple Silicon",
+  "hash_note": "Binary hashes are upstream bytes before final app ad-hoc signing. No binaries modified by Link Livre.",
+  "tools": [
+    {
+      "name": "yt-dlp",
+      "version": "2026.08.19",
+      "architecture": "universal: arm64, x86_64",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp_macos",
+      "archive_sha256": "0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202",
+      "checksum_source": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/SHA2-256SUMS",
+      "license": "Unlicense (yt-dlp source); GPL-3.0-or-later (combined PyInstaller executable)",
+      "source": "https://github.com/yt-dlp/yt-dlp/tree/2026.08.19",
+      "binary_bytes": 37146048,
+      "binary_sha256": "0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202",
+      "dynamic_libraries": "Apple system libraries and frameworks only (otool -L verified)"
+    },
+    {
+      "name": "ffmpeg",
+      "version": "9.0",
+      "architecture": "arm64",
+      "url": "https://www.osxexperts.net/ffmpeg9arm.zip",
+      "archive_sha256": "d0c06c5c68ce48af3143b262f7a9118a7c9f67de1e237fcc24ffb14df9c67af9",
+      "checksum_source": "https://www.osxexperts.net/",
+      "license": "GPL-2.0-or-later, as reported by bundled executable -L",
+      "source": "https://github.com/FFmpeg/FFmpeg/tree/n9.0",
+      "binary_bytes": 52070376,
+      "binary_sha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+      "dynamic_libraries": "Apple system libraries and frameworks only (otool -L verified)"
+    },
+    {
+      "name": "ffprobe",
+      "version": "9.0",
+      "architecture": "arm64",
+      "url": "https://www.osxexperts.net/ffprobe9arm.zip",
+      "archive_sha256": "0c94fbdd8917022f28115eca512196cf4648732bc9e5db9ec8896c7e519d02aa",
+      "checksum_source": "https://www.osxexperts.net/",
+      "license": "GPL-2.0-or-later",
+      "source": "https://github.com/FFmpeg/FFmpeg/tree/n9.0",
+      "binary_bytes": 51878936,
+      "binary_sha256": "e11c17e8200b3ee4c4c186d245e2b4053f01d56957336c1817fca0b997469106",
+      "dynamic_libraries": "Apple system libraries and frameworks only (otool -L verified)"
+    },
+    {
+      "name": "deno",
+      "version": "2.9.7",
+      "architecture": "arm64",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.7/deno-aarch64-apple-darwin.zip",
+      "archive_sha256": "5cd46d6268f6f78f5d88bdc7159d20bd44cdaa4b3303474839f87ec6fe7ae25c",
+      "checksum_source": "https://github.com/denoland/deno/releases/download/v2.9.7/deno-aarch64-apple-darwin.zip.sha256sum",
+      "license": "MIT (Deno source), third-party components retain own licenses",
+      "source": "https://github.com/denoland/deno/tree/v2.9.7",
+      "binary_bytes": 80982000,
+      "binary_sha256": "b73737579d5a84c160e3316487594783fa5c15f4e13252a6a07050b755317f1a",
+      "dynamic_libraries": "Apple system libraries and frameworks only (otool -L verified)"
+    }
+  ]
+}

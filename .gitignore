@@ -1,0 +1,15 @@
+.DS_Store
+Resources/tools/
+module-cache/
+AppIcon.iconset/
+AppIcon.icns
+Tests/out/
+Tests/fixtures/
+Tests/integration-tests
+Tests/*/out/
+Tests/*/fixtures/
+work/
+outputs/
+*.app/
+.env
+.env.*
