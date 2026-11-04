@@ -8,6 +8,8 @@ final class DownloadManager: ObservableObject {
     @Published var inputError: String?
     @Published var engineReady = false
     @Published var sessionBrowser: SessionBrowser
+    @Published var album: GooglePhotosAlbum?
+    private var albumTask: Task<Void, Never>?
     @Published var preview: MediaPreview?
     @Published var isInspecting = false
     @Published var previewError: String?
@@ -70,6 +72,9 @@ final class DownloadManager: ObservableObject {
     }
 
     func inspect(_ text: String, mode: DownloadMode) {
+        albumTask?.cancel()
+        albumTask = nil
+        album = nil
         inspectionWork?.cancel()
         inspectionTimeout?.cancel()
         if let process = inspectionProcess { Self.terminateTree(process) }
@@ -83,6 +88,22 @@ final class DownloadManager: ObservableObject {
         selectedQualityID = "best"
         isInspecting = false
         let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if !shuttingDown, lines.count == 1, let url = Self.normalizedURL(lines[0]), GooglePhotosAlbum.recognizes(url) {
+            isInspecting = true
+            albumTask = Task { @MainActor [weak self] in
+                do {
+                    let result = try await GooglePhotosAlbum.load(url)
+                    guard let self, self.inspectionToken == token, !Task.isCancelled else { return }
+                    self.album = result
+                    self.isInspecting = false
+                } catch {
+                    guard let self, self.inspectionToken == token, !Task.isCancelled else { return }
+                    self.isInspecting = false
+                    self.previewError = error.localizedDescription
+                }
+            }
+            return
+        }
         guard !shuttingDown, mode != .file, engineReady,
               lines.count == 1, let url = Self.normalizedURL(lines[0]) else { return }
         isInspecting = true
@@ -161,6 +182,24 @@ final class DownloadManager: ObservableObject {
     func enqueue(_ text: String, mode: DownloadMode, qualityID: String = "best") -> Bool {
         let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         guard !lines.isEmpty else { inputError = "Cole um link para começar."; return false }
+        if lines.count == 1, let url = Self.normalizedURL(lines[0]), GooglePhotosAlbum.recognizes(url) {
+            guard !shuttingDown, let album, album.source == url.absoluteString else {
+                inputError = isInspecting ? "Aguarde a leitura do álbum." : previewError ?? "Cole o link novamente para consultar o álbum."
+                return false
+            }
+            guard engineReady || mode == .file else { inputError = "Abra a cópia completa do Link Livre."; return false }
+            let media = album.media.filter { mode != .audio || $0.isVideo }
+            guard !media.isEmpty else { inputError = "Este álbum não tem vídeos para extrair áudio."; return false }
+            inputError = nil
+            for (index, entry) in media.enumerated() {
+                let selectedMode: DownloadMode = entry.isVideo ? mode : .file
+                if items.contains(where: { $0.source == entry.url.absoluteString && $0.mode == selectedMode && $0.status.isActive }) { continue }
+                let item = DownloadItem(source: entry.url.absoluteString,
+                    title: "\(album.title) · \(index + 1)", mode: selectedMode)
+                items.insert(item, at: 0)
+            }
+            saveHistory(); startNext(); return true
+        }
         guard lines.count <= 30 else { inputError = "Adicione até 30 links de cada vez."; return false }
         let urls = lines.compactMap(Self.normalizedURL)
         guard urls.count == lines.count else { inputError = "Use links completos, começando com https:// ou http://."; return false }
@@ -279,6 +318,7 @@ final class DownloadManager: ObservableObject {
 
     func shutdown() {
         shuttingDown = true
+        albumTask?.cancel()
         inspectionToken = UUID()
         inspectionWork?.cancel()
         inspectionTimeout?.cancel()
@@ -312,7 +352,7 @@ final class DownloadManager: ObservableObject {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             workingDirectory = directory
             mutate(item.id) { $0.status = .preparing; $0.detail = nil }
-            if item.mode == .file { startDirect(item, directory: directory) }
+            if item.mode == .file || (item.mode == .video && URL(string: item.source).map(GooglePhotosAlbum.isMediaURL) == true) { startDirect(item, directory: directory) }
             else { startExtractor(item, directory: directory) }
         } catch {
             finish(item.id, error: "Não consegui salvar nessa pasta. Escolha outra pasta.")
@@ -453,7 +493,7 @@ final class DownloadManager: ObservableObject {
     private func startDirect(_ item: DownloadItem, directory: URL) {
         guard !isCancelled(item.id) else { finish(item.id, error: nil); return }
         mutate(item.id) { $0.status = .downloading; $0.progress = nil; $0.detail = nil }
-        let transfer = DirectTransfer(url: URL(string: item.source)!, directory: directory, allowHTML: item.mode == .file, progress: { [weak self] received, total in
+        let transfer = DirectTransfer(url: URL(string: item.source)!, directory: directory, allowHTML: item.mode == .file && !GooglePhotosAlbum.isMediaURL(URL(string: item.source)!), progress: { [weak self] received, total in
             DispatchQueue.main.async {
                 guard let self, self.activeID == item.id, !self.isCancelled(item.id) else { return }
                 self.mutate(item.id) { $0.progress = total > 0 ? Double(received) / Double(total) : nil }
@@ -515,6 +555,7 @@ final class DownloadManager: ObservableObject {
             guard code == 0, let source = try? VideoPlaybackInfo.parse(data) else {
                 self.finish(id, error: "Não consegui verificar esse vídeo. Tente novamente."); return
             }
+            if let item = self.items.first(where: { $0.id == id }), let url = URL(string: item.source), GooglePhotosAlbum.isMediaURL(url) { self.updateSavedQuality(id, info: source) }
             self.convertVideoFile(files, index: index, id: id, directory: directory, source: source, engine: .hardware)
         }
     }

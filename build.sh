@@ -14,8 +14,8 @@ cat > "$DEST/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Link Livre</string>
 <key>CFBundleDisplayName</key><string>Link Livre</string>
 <key>CFBundleIdentifier</key><string>com.linklivre.local</string>
-<key>CFBundleVersion</key><string>2.4.0</string>
-<key>CFBundleShortVersionString</key><string>2.4</string>
+<key>CFBundleVersion</key><string>2.5.0</string>
+<key>CFBundleShortVersionString</key><string>2.5</string>
 <key>CFBundleExecutable</key><string>LinkLivre</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>

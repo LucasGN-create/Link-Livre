@@ -108,7 +108,7 @@ struct LinkLivreView: View {
                         } else {
                             ProgressView().controlSize(.small)
                         }
-                        Text(manager.engineReady ? "Baixar" : "Preparando…")
+                        Text(manager.engineReady ? (manager.album == nil ? "Baixar" : "Baixar tudo") : "Preparando…")
                             .font(.system(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(LinkPalette.ink)
@@ -121,7 +121,7 @@ struct LinkLivreView: View {
                 .accessibilityHint("Baixa os links no formato selecionado")
             }
             .padding(13)
-            if mode != .file && !links.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if !links.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (mode != .file || manager.album != nil || manager.isInspecting || manager.previewError != nil) {
                 qualityControl
                     .padding(.horizontal, 17)
                     .padding(.top, 1)
@@ -157,14 +157,20 @@ struct LinkLivreView: View {
         let options = manager.qualityOptions(for: mode)
         let selected = manager.selectedQuality(for: mode)
         return VStack(alignment: .leading, spacing: 5) {
-            if hasMultipleLinks {
+            if let album = manager.album {
+                Text(album.title).fontWeight(.medium)
+                Text("\(album.videoCount) vídeos · \(album.media.count - album.videoCount) fotos")
+                    .foregroundStyle(LinkPalette.secondary)
+                Text(mode == .audio ? "Áudio de todos os vídeos" : "Todos os arquivos · maior qualidade")
+                    .foregroundStyle(LinkPalette.secondary)
+            } else if hasMultipleLinks {
                 Label("Maior qualidade em cada link", systemImage: "sparkles")
                     .foregroundStyle(LinkPalette.secondary)
             } else if manager.isInspecting {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small).scaleEffect(0.7)
                         .frame(width: 12, height: 12)
-                    Text("Consultando qualidade…")
+                    Text("Consultando link…")
                         .foregroundStyle(LinkPalette.secondary)
                 }
             } else {
